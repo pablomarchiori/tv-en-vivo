@@ -1,4 +1,4 @@
-Marcos Juárez|TRU|web|https://trutv.com.ar/
+Marcos Juárez|TRU|hls|https://vivo.solumedia.com:19360/trutv/trutv.m3u8
 Marcos Juárez|Telered|pending|
 Córdoba|El Doce|yt|channel/UCiaePeoCqpU8hBHiNrgkzrA/live
 Córdoba|Telefe Córdoba|web|https://cordoba.mitelefe.com/telefe-cordoba-en-vivo

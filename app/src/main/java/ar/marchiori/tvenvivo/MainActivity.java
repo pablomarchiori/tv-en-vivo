@@ -1,14 +1,15 @@
 package ar.marchiori.tvenvivo;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -18,29 +19,36 @@ import android.widget.Toast;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String YOUTUBE = "com.google.android.youtube.tv";
+    private static final String VLC = "org.videolan.vlc";
     private static final String BASE = "https://www.youtube.com/";
     private LinearLayout content;
+    private ScrollView scroll;
     private View first;
+    private View selected;
+    private int savedNumber;
+    private int number;
     private int dp(float n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        savedNumber = state == null
+            ? getPreferences(MODE_PRIVATE).getInt("selected", 0)
+            : state.getInt("selected", 0);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF111720);
-        root.setPadding(dp(28), dp(16), dp(28), dp(12));
-        TextView title = text("TV en Vivo", 28, Color.WHITE);
+        root.setBackgroundColor(0xFF10161E);
+        root.setPadding(dp(32), dp(18), dp(32), dp(12));
+        TextView title = text("TV en Vivo", 24, Color.WHITE);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         root.addView(title);
-        root.addView(text("Flechas: elegir  •  OK: abrir canal  •  Atrás: volver", 14, 0xFFB8C6D9));
-        ScrollView scroll = new ScrollView(this);
+        TextView hint = text("↑ ↓ Elegir   ·   OK Ver canal", 13, 0xFFABB7C6);
+        hint.setPadding(0, 0, 0, dp(8));
+        root.addView(hint);
+
+        scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setFocusable(false);
         content = new LinearLayout(this);
@@ -50,83 +58,129 @@ public class MainActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
 
-        Map<String,List<String[]>> groups = new LinkedHashMap<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open("canales.txt"), StandardCharsets.UTF_8))) {
-            String line;
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                getAssets().open("canales.txt"), StandardCharsets.UTF_8))) {
+            String line, lastGroup = "";
             while ((line = r.readLine()) != null) {
                 String[] a = line.split("\\|", -1);
-                if (a.length == 4) groups.computeIfAbsent(a[0], k -> new ArrayList<>()).add(a);
+                if (a.length != 4) continue;
+                if (!a[0].equals(lastGroup)) {
+                    section(a[0]);
+                    lastGroup = a[0];
+                }
+                addChannel(a);
             }
         } catch (Exception ex) {
-            content.addView(text("No se pudo cargar la grilla", 20, Color.WHITE));
+            content.addView(text("No se pudo cargar la grilla", 18, Color.WHITE));
         }
-        for (Map.Entry<String,List<String[]>> g : groups.entrySet()) group(g.getKey(), g.getValue());
-        if (first != null) first.requestFocus();
+        View target = selected == null ? first : selected;
+        if (target != null) {
+            target.requestFocus();
+            scroll.post(() -> scroll.scrollTo(0, Math.max(0, target.getTop() - dp(42))));
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putInt("selected", savedNumber);
+    }
+
+    @Override protected void onPause() {
+        getPreferences(MODE_PRIVATE).edit().putInt("selected", savedNumber).apply();
+        super.onPause();
     }
 
     private TextView text(String s, int size, int color) {
         TextView t = new TextView(this);
-        t.setText(s); t.setTextSize(size); t.setTextColor(color);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.END);
         return t;
     }
+
     private GradientDrawable shape(int fill, int stroke) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(fill); d.setCornerRadius(dp(9)); d.setStroke(dp(3), stroke);
+        d.setColor(fill);
+        d.setCornerRadius(dp(4));
+        if (stroke != 0) d.setStroke(dp(2), stroke);
         return d;
     }
-    private void group(String name, List<String[]> entries) {
-        TextView header = text(name, 18, 0xFFB8C6D9);
-        header.setPadding(0, dp(15), 0, dp(6));
-        content.addView(header);
-        LinearLayout row = null;
-        for (int i = 0; i < entries.size(); i++) {
-            if (i % 3 == 0) {
-                row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                content.addView(row, new LinearLayout.LayoutParams(-1, -2));
-            }
-            final String[] e = entries.get(i);
-            String source = e[2].equals("yt") ? "YouTube" : e[2].equals("web") ? "Web oficial" : "Pendiente";
-            TextView tile = text(e[1] + "\n" + source, 18, Color.WHITE);
-            tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(5), dp(6), dp(5), dp(6));
-            tile.setFocusable(true);
-            tile.setClickable(true);
-            tile.setId(View.generateViewId());
-            StateListDrawable bg = new StateListDrawable();
-            bg.addState(new int[]{android.R.attr.state_focused}, shape(0xFF365B84, 0xFFE2F1FF));
-            bg.addState(new int[]{}, shape(0xFF253343, 0xFF253343));
-            tile.setBackground(bg);
-            tile.setOnClickListener(v -> open(e));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(76), 1);
-            lp.setMargins(0, dp(4), dp(8), dp(4));
-            row.addView(tile, lp);
-            if (first == null) first = tile;
-        }
-        int remainder = entries.size() % 3;
-        if (row != null && remainder != 0) for (int i = remainder; i < 3; i++) {
-            View spacer = new View(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(76), 1);
-            lp.setMargins(0, dp(4), dp(8), dp(4));
-            row.addView(spacer, lp);
-        }
+
+    private void section(String name) {
+        TextView header = text(name, 14, 0xFF8EABC8);
+        header.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        header.setPadding(dp(8), 0, 0, 0);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, dp(24));
+        hp.topMargin = dp(8);
+        content.addView(header, hp);
     }
-    private void open(String[] e) {
-        if (e[2].equals("pending")) {
-            Toast.makeText(this, "Señal directa aún no confirmada", Toast.LENGTH_SHORT).show();
-            return;
+
+    private void addChannel(final String[] entry) {
+        final int channelNumber = ++number;
+        final boolean active = entry[2].equals("yt") || entry[2].equals("hls");
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(12), 0, dp(12), 0);
+        row.setId(1000 + channelNumber);
+        row.setFocusable(active);
+        row.setClickable(active);
+
+        TextView num = text(String.format(java.util.Locale.ROOT, "%02d", channelNumber),
+            14, active ? 0xFFB4C3D1 : 0xFF637080);
+        row.addView(num, new LinearLayout.LayoutParams(dp(36), -1));
+        TextView name = text(entry[1], 16, active ? Color.WHITE : 0xFF8793A0);
+        row.addView(name, new LinearLayout.LayoutParams(0, -1, 1));
+        String source = entry[2].equals("yt") ? "YouTube"
+            : entry[2].equals("hls") ? "VLC · a probar" : "Sin señal directa";
+        TextView type = text(source, 13, active ? 0xFFB4C3D1 : 0xFF8793A0);
+        type.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        row.addView(type, new LinearLayout.LayoutParams(dp(135), -1));
+
+        StateListDrawable bg = new StateListDrawable();
+        bg.addState(new int[]{android.R.attr.state_focused}, shape(0xFF254D73, 0xFFB4D9FF));
+        bg.addState(new int[]{}, shape(active ? 0xFF192430 : 0xFF141C25, 0));
+        row.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(36));
+        lp.bottomMargin = dp(2);
+        content.addView(row, lp);
+
+        if (!active) return;
+        if (first == null) first = row;
+        if (channelNumber == savedNumber) selected = row;
+        row.setOnFocusChangeListener((v, focused) -> {
+            if (focused) {
+                savedNumber = channelNumber;
+                selected = v;
+            }
+        });
+        row.setOnClickListener(v -> {
+            savedNumber = channelNumber;
+            selected = v;
+            open(entry);
+        });
+    }
+
+    private void open(String[] entry) {
+        final boolean yt = entry[2].equals("yt");
+        final Uri uri = Uri.parse(yt ? BASE + entry[3] : entry[3]);
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        if (yt) {
+            intent.setData(uri);
+            intent.setPackage(YOUTUBE);
+        } else {
+            intent.setDataAndType(uri, "video/*");
+            intent.setPackage(VLC);
         }
-        Uri uri = Uri.parse(e[2].equals("yt") ? BASE + e[3] : e[3]);
-        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-        if (e[2].equals("yt")) intent.setPackage(YOUTUBE);
         try {
+            // Keep the launcher activity alive. The external app owns its Back navigation.
             startActivity(intent);
         } catch (ActivityNotFoundException ex) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-            } catch (ActivityNotFoundException missing) {
-                Toast.makeText(this, "No hay una aplicación para abrir este canal", Toast.LENGTH_LONG).show();
-            }
+            Toast.makeText(this, yt ? "No se encontró YouTube"
+                : "No se encontró VLC", Toast.LENGTH_LONG).show();
         }
     }
 }
