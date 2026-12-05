@@ -1,0 +1,29 @@
+name: Publish tested APK 1.6
+on:
+  push:
+    branches: [release-v1.6]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET: 875c7dc225a9d68ef7ae7baeb8b0acb2cb997488
+      RUN_ID: '47569123436'
+    steps:
+      - name: Publish the original tested artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)" = "$TARGET"
+          test "$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)" = success
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name tv-en-vivo --dir release-apk
+          test -s release-apk/tv-en-vivo.apk
+          if gh release view v1.6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La release v1.6 ya existe; no se sobrescribe."
+            exit 1
+          fi
+          gh release create v1.6 release-apk/tv-en-vivo.apk --repo "$GITHUB_REPOSITORY" --target "$TARGET" --title "TV en Vivo 1.6" --notes "APK de prueba para Android TV y teléfonos Android, correspondiente a la compilación 47569123436. Requiere YouTube y VLC para las señales de TV; las radios utilizan un reproductor integrado. Instalación manual. Firmado con clave de depuración; si una actualización falla por diferencia de firma, desinstalar la versión anterior borra los favoritos y el historial." --latest
+          gh release view v1.6 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets,isDraft
