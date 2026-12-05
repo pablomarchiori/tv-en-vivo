@@ -1,19 +1,15 @@
 Marcos Juárez|TRU|hls|https://vivo.solumedia.com:19360/trutv/trutv.m3u8
-Marcos Juárez|Telered|pending|
 Córdoba|El Doce|yt|channel/UCiaePeoCqpU8hBHiNrgkzrA/live
-Córdoba|Telefe Córdoba|pending|
 Córdoba|Canal 10|yt|channel/UCUzonpa3XKurQVycdMY70XQ/live
 Córdoba|Canal U|yt|channel/UC4p8mBFwEG02yn7ksahN1IQ/live
 Córdoba|Canal C|yt|channel/UCncnuCzrFwWxO4Z-c1vQB2A/live
 Rosario|El Tres|yt|channel/UCW1sJwBOGgPhSPXJ-6pjF6w/live
-Rosario|Telefe Rosario|pending|
 Buenos Aires|América TV|yt|channel/UC6NVDkuzY2exMOVFw4i9oHw/live
 Buenos Aires|TV Pública|yt|@TVPublicaArgentina/live
 Buenos Aires|El Nueve|yt|channel/UCUT4NmGqjrVpKf2JyiS_bbA/live
 Buenos Aires|Telefe|yt|channel/UCHc3el42hXKKhjs_1vzWk9A/live
 Buenos Aires|eltrece|yt|channel/UC0DM_mHV2u6dj8ig51GkQwg/live
 Buenos Aires|Net TV|yt|channel/UC8aY1r3sNj1nujEisGkxtyA/live
-Buenos Aires|Alpha TV (ex Bravo)|hls|https://redirector.rudo.video/hls-video/c54ac2799874375c81c1672abb700870537c5223/bravo/bravo.smil/playlist.m3u8
 Noticias|TN|yt|channel/UCj6PcyLvpnIRT_2W_mwa9Aw/live
 Noticias|A24|yt|@A24com/live
 Noticias|LN+|yt|@lanacion/live

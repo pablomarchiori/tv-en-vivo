@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private ScrollView scroll;
     private View first;
     private View selected;
+    private View footerLink;
+    private View lastChannel;
     private int savedNumber;
     private int number;
     private final Map<String, List<String>> iptv = new LinkedHashMap<>();
@@ -66,6 +68,7 @@ public class MainActivity extends Activity {
         content.setDescendantFocusability(LinearLayout.FOCUS_AFTER_DESCENDANTS);
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        addFooter(root);
         setContentView(root);
 
         loadAlternatives();
@@ -83,6 +86,10 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ex) {
             content.addView(text("No se pudo cargar la grilla", 18, Color.WHITE));
+        }
+        if (lastChannel != null && footerLink != null) {
+            lastChannel.setNextFocusDownId(footerLink.getId());
+            footerLink.setNextFocusUpId(lastChannel.getId());
         }
         View target = selected == null ? first : selected;
         if (target != null) {
@@ -169,6 +176,7 @@ public class MainActivity extends Activity {
 
         if (!active) return;
         if (first == null) first = row;
+        lastChannel = row;
         if (channelNumber == savedNumber) selected = row;
         row.setOnFocusChangeListener((v, focused) -> {
             if (focused) {
@@ -182,6 +190,41 @@ public class MainActivity extends Activity {
             if (options.size() == 1) open(options.get(0));
             else chooseSource(entry[1], options);
         });
+    }
+
+    private void addFooter(LinearLayout root) {
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        footer.setPadding(dp(8), 0, dp(8), 0);
+        footer.setId(View.generateViewId());
+        footerLink = footer;
+        footer.setFocusable(true);
+        footer.setClickable(true);
+        footer.setContentDescription("Mirada Nerd, www.marchiori.ar");
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(R.drawable.mirada_nerd);
+        mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(20), dp(20));
+        mp.rightMargin = dp(6);
+        footer.addView(mark, mp);
+        TextView signature = text("Mirada Nerd · www.marchiori.ar", 12, 0xFFABB7C6);
+        footer.addView(signature, new LinearLayout.LayoutParams(-2, -1));
+        StateListDrawable bg = new StateListDrawable();
+        bg.addState(new int[]{android.R.attr.state_focused}, shape(0xFF254D73, 0xFFB4D9FF));
+        bg.addState(new int[]{}, shape(0xFF10161E, 0));
+        footer.setBackground(bg);
+        footer.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.marchiori.ar")));
+            } catch (ActivityNotFoundException ex) {
+                Toast.makeText(this, "No hay navegador disponible · www.marchiori.ar", Toast.LENGTH_LONG).show();
+            }
+        });
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, dp(32));
+        fp.topMargin = dp(4);
+        root.addView(footer, fp);
     }
 
     private void addLogo(LinearLayout row, int n, String name) {
@@ -232,7 +275,6 @@ public class MainActivity extends Activity {
                 n++;
                 String host = Uri.parse(option[3]).getHost();
                 labels[i] = "IPTV " + n + " · " + (host == null ? "VLC" : host);
-                if (name.equals("Alpha TV (ex Bravo)") && n == 1) labels[i] += " (falló)";
             }
         }
         new AlertDialog.Builder(this).setTitle(name)

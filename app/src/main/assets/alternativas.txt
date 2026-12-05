@@ -1,21 +1,7 @@
-Canal 10|https://stream.arcast.net:4443/canal10/ngrp:canal10_all/playlist.m3u8
-Canal U|https://stream.arcast.live/canalu/canalu/playlist.m3u8
-El Tres|https://59d52c5a5ce5e.streamlock.net:4443/canal3rosario/ngrp:canal3rosario_all/playlist.m3u8
-América TV|https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8
-TV Pública|https://g5.vxral-hor.transport.edge-access.net/b16/ngrp:c7_vivo01_dai_source-20001_all/playlist.m3u8
-TV Pública|https://live.tvpublica.ar/hls/live.m3u8
-Telefe|https://live.telefe.com/hls/telefe.m3u8
-Telefe|https://telefeappmitelefe1.akamaized.net/hls/live/2037985/appmitelefe/TOK/master.m3u8
 eltrece|https://livetrx01.vodgc.net/eltrecetv/index.m3u8
-eltrece|https://streaming.eltrece.com.ar/hls/eltrece.m3u8
 Net TV|https://unlimited1-us.dps.live/nettv/nettv.smil/playlist.m3u8
 Net TV|https://unlimited6-cl.dps.live/nettv/nettv.smil/playlist.m3u8
-TN|https://live-01-01-tn.vodgc.net/TN24/index_TN24_1080.m3u8
 TN|https://latam-cache-sv2-cdn.latamlive.net/TN_ENC_LIVE/index.mpd
-A24|https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/playlist.m3u8?sense=true
 Canal 26|https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8
-Canal 26|https://stream-gtlc.telecentro.net.ar/hls/canal26hls/0/playlist.m3u8
-Crónica TV|https://g5.vxral-slo.transport.edge-access.net/a09/ngrp:cronicatv_video1-100044_all/Playlist.m3u8?sense=true
 Canal E|https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/playlist.m3u8
 Canal E|https://unlimited1-saopaulo.dps.live/perfiltv/perfiltv.smil/playlist.m3u8
-Alpha TV (ex Bravo)|https://redirector.rudo.video/hls-video/c54ac2799874375c81c1672abb700870537c5223/bravo/bravo.smil/playlist.m3u8?did=b2201035844768f58630b7eef
