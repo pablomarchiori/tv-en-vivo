@@ -6,7 +6,8 @@ Lanzador de canales para Android TV, sin API ni servidor. Abre las transmisiones
 - Las fuentes se mantienen en `app/src/main/assets/canales.txt`.
 - Los 23 enlaces de YouTube usan /live. El lanzador y la apertura de YouTube fueron probados en un Flow Sound Box; cada señal depende de la disponibilidad del emisor.
 - TRU utiliza una señal HLS publicada en [una lista IPTV pública](https://gist.github.com/josezambrana/9e2a41580df9a92a82e903e37c53c956), confirmada en VLC por el usuario.
-- Alpha TV: HLS de una lista pública (iptv-org), pendiente de verificar en el Flow. Canal U y Canal C: enlaces a sus canales oficiales de YouTube; no se garantiza una emisión permanente.
+- Alpha TV: la primera dirección HLS falló en el Flow; se conserva para referencia y se incluye otra candidata de iptv-org. Canal U y Canal C: enlaces a sus canales oficiales de YouTube; no se garantiza una emisión permanente.
+- Las alternativas de IPTV se almacenan en `app/src/main/assets/alternativas.txt`. Si hay más de una fuente, OK abre un selector. Se conservan todos los enlaces originales. Las alternativas proceden de listas públicas (iptv-org, camammoli/iptv, luimont/tv-arg, Lecofu/tv-abierta-argentina, reynaldo1311/listas y ecromilakis/iptv); no se garantiza que funcionen. El workflow genera `iptv-report.txt` con una comprobación de manifiestos desde el runner, no de reproducción en el televisor.
 - Telered, Telefe Córdoba y Telefe Rosario permanecen pendientes de una fuente directa pública estable. No se abren navegadores.
 - Los logos se incluyen en el APK. `logos-sources.json` documenta las fuentes; `scripts/package-logos.py` los descarga y valida al compilar. Si un logo no está disponible se muestran iniciales. No hay descargas de logos durante el uso.
 - El artifact `respaldo-tv-en-vivo` contiene el APK, el código y los logos empaquetados, junto con un informe de los logos obtenidos.

@@ -27,6 +27,8 @@ jobs:
         run: |
           python -m pip install Pillow==11.3.0
           python scripts/package-logos.py
+      - name: Check IPTV manifests
+        run: python scripts/check-iptv.py
       - name: Compile
         run: gradle --no-daemon :app:assembleDebug
       - name: Prepare APK
@@ -38,11 +40,12 @@ jobs:
       - name: Archive sources and packaged logos
         run: |
           git archive --format=zip --output=tv-en-vivo-fuentes.zip HEAD
-          zip -qr tv-en-vivo-fuentes.zip app/src/main/assets/logos logos-report.txt
+          zip -qr tv-en-vivo-fuentes.zip app/src/main/assets/logos logos-report.txt iptv-report.txt
       - uses: actions/upload-artifact@v6
         with:
           name: respaldo-tv-en-vivo
           path: |
             tv-en-vivo-fuentes.zip
             logos-report.txt
+            iptv-report.txt
             tv-en-vivo.apk

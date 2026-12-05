@@ -1,6 +1,11 @@
 package ar.marchiori.tvenvivo;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -34,6 +39,7 @@ public class MainActivity extends Activity {
     private View selected;
     private int savedNumber;
     private int number;
+    private final Map<String, List<String>> iptv = new LinkedHashMap<>();
     private int dp(float n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
     @Override public void onCreate(Bundle state) {
@@ -62,6 +68,7 @@ public class MainActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
 
+        loadAlternatives();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(
                 getAssets().open("canales.txt"), StandardCharsets.UTF_8))) {
             String line, lastGroup = "";
@@ -124,7 +131,11 @@ public class MainActivity extends Activity {
 
     private void addChannel(final String[] entry) {
         final int channelNumber = ++number;
-        final boolean active = entry[2].equals("yt") || entry[2].equals("hls");
+        final List<String[]> options = new ArrayList<>();
+        if (entry[2].equals("yt") || entry[2].equals("hls")) options.add(entry);
+        List<String> extra = iptv.get(entry[1]);
+        if (extra != null) for (String url : extra) options.add(new String[]{entry[0], entry[1], "hls", url});
+        final boolean active = !options.isEmpty();
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -139,8 +150,11 @@ public class MainActivity extends Activity {
         addLogo(row, channelNumber, entry[1]);
         TextView name = text(entry[1], 16, active ? Color.WHITE : 0xFF8793A0);
         row.addView(name, new LinearLayout.LayoutParams(0, -1, 1));
-        String source = entry[2].equals("yt") ? "YouTube"
-            : entry[2].equals("hls") ? (entry[1].equals("TRU") ? "VLC" : "VLC · a probar") : "Sin señal directa";
+        int iptvCount = 0;
+        for (String[] option : options) if (option[2].equals("hls")) iptvCount++;
+        String source = entry[2].equals("yt")
+            ? (iptvCount > 0 ? "YouTube + IPTV " + iptvCount : "YouTube")
+            : (iptvCount > 0 ? (entry[1].equals("TRU") ? "VLC" : "IPTV " + iptvCount) : "Sin señal directa");
         TextView type = text(source, 13, active ? 0xFFB4C3D1 : 0xFF8793A0);
         type.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         row.addView(type, new LinearLayout.LayoutParams(dp(135), -1));
@@ -165,7 +179,8 @@ public class MainActivity extends Activity {
         row.setOnClickListener(v -> {
             savedNumber = channelNumber;
             selected = v;
-            open(entry);
+            if (options.size() == 1) open(options.get(0));
+            else chooseSource(entry[1], options);
         });
     }
 
@@ -191,6 +206,39 @@ public class MainActivity extends Activity {
             fallback.setBackground(shape(0xFF303D4A, 0));
             row.addView(fallback, lp);
         }
+    }
+
+    private void loadAlternatives() {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                getAssets().open("alternativas.txt"), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                String[] a = line.split("\\|", 2);
+                if (a.length != 2 || !a[1].startsWith("https://")) continue;
+                iptv.computeIfAbsent(a[0], k -> new ArrayList<>()).add(a[1]);
+            }
+        } catch (Exception ex) {
+            Toast.makeText(this, "No se pudieron cargar las alternativas IPTV", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void chooseSource(String name, List<String[]> options) {
+        String[] labels = new String[options.size()];
+        int n = 0;
+        for (int i = 0; i < options.size(); i++) {
+            String[] option = options.get(i);
+            if (option[2].equals("yt")) labels[i] = "YouTube";
+            else {
+                n++;
+                String host = Uri.parse(option[3]).getHost();
+                labels[i] = "IPTV " + n + " · " + (host == null ? "VLC" : host);
+                if (name.equals("Alpha TV (ex Bravo)") && n == 1) labels[i] += " (falló)";
+            }
+        }
+        new AlertDialog.Builder(this).setTitle(name)
+            .setItems(labels, (dialog, which) -> open(options.get(which)))
+            .setNegativeButton("Cancelar", null)
+            .show();
     }
 
     private void open(String[] entry) {
