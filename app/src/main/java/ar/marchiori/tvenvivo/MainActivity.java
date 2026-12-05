@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -13,10 +15,12 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
@@ -132,10 +136,11 @@ public class MainActivity extends Activity {
         TextView num = text(String.format(java.util.Locale.ROOT, "%02d", channelNumber),
             14, active ? 0xFFB4C3D1 : 0xFF637080);
         row.addView(num, new LinearLayout.LayoutParams(dp(36), -1));
+        addLogo(row, channelNumber, entry[1]);
         TextView name = text(entry[1], 16, active ? Color.WHITE : 0xFF8793A0);
         row.addView(name, new LinearLayout.LayoutParams(0, -1, 1));
         String source = entry[2].equals("yt") ? "YouTube"
-            : entry[2].equals("hls") ? "VLC · a probar" : "Sin señal directa";
+            : entry[2].equals("hls") ? (entry[1].equals("TRU") ? "VLC" : "VLC · a probar") : "Sin señal directa";
         TextView type = text(source, 13, active ? 0xFFB4C3D1 : 0xFF8793A0);
         type.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         row.addView(type, new LinearLayout.LayoutParams(dp(135), -1));
@@ -162,6 +167,30 @@ public class MainActivity extends Activity {
             selected = v;
             open(entry);
         });
+    }
+
+    private void addLogo(LinearLayout row, int n, String name) {
+        Bitmap bitmap = null;
+        try (InputStream in = getAssets().open(String.format(java.util.Locale.ROOT, "logos/%02d.png", n))) {
+            bitmap = BitmapFactory.decodeStream(in);
+        } catch (Exception ignored) { }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(29));
+        lp.setMargins(0, 0, dp(10), 0);
+        if (bitmap != null) {
+            ImageView logo = new ImageView(this);
+            logo.setImageBitmap(bitmap);
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setBackground(shape(0xFFF0F2F4, 0));
+            logo.setPadding(dp(2), dp(2), dp(2), dp(2));
+            logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            row.addView(logo, lp);
+        } else {
+            String initials = name.length() <= 3 ? name : name.substring(0, 2).toUpperCase(java.util.Locale.ROOT);
+            TextView fallback = text(initials, 12, 0xFFB4C3D1);
+            fallback.setGravity(Gravity.CENTER);
+            fallback.setBackground(shape(0xFF303D4A, 0));
+            row.addView(fallback, lp);
+        }
     }
 
     private void open(String[] entry) {

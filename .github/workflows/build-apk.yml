@@ -20,6 +20,13 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Package channel logos
+        run: |
+          python -m pip install Pillow==11.3.0
+          python scripts/package-logos.py
       - name: Compile
         run: gradle --no-daemon :app:assembleDebug
       - name: Prepare APK
@@ -28,3 +35,14 @@ jobs:
         with:
           name: tv-en-vivo
           path: tv-en-vivo.apk
+      - name: Archive sources and packaged logos
+        run: |
+          git archive --format=zip --output=tv-en-vivo-fuentes.zip HEAD
+          zip -qr tv-en-vivo-fuentes.zip app/src/main/assets/logos logos-report.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: respaldo-tv-en-vivo
+          path: |
+            tv-en-vivo-fuentes.zip
+            logos-report.txt
+            tv-en-vivo.apk
