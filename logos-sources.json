@@ -13,10 +13,6 @@
   "Canal U": [
     "wiki:Canal U Córdoba (Logo 2018).png"
   ],
-  "Canal C": [
-    "wiki:Canal C Córdoba (Logo 2023).png",
-    "https://i.imgur.com/YsKTyrh.png"
-  ],
   "El Tres": [
     "wiki:Eltres RGB-grad (positivo).png"
   ],
@@ -81,5 +77,40 @@
   ],
   "Olga": [
     "https://yt3.ggpht.com/D4kn5IQBl9r2r-B03hGiUKXtO1xq59lh5F1ARe5UnngDI3TH3LIW6liz2nidzy8NAhKW-wucig=s800-c-k-c0x00ffffff-no-rj"
+  ],
+  "Telefe Noticias": [
+    "https://raw.githubusercontent.com/reynaldo1311/logos/main/telefe_noticias.png"
+  ],
+  "Canal Rural": [
+    "page:https://www.elrural.com/",
+    "page:https://www.canalrural.com.ar/"
+  ],
+  "Vorterix (video)": [
+    "https://pbs.twimg.com/profile_images/1526175676851752961/4oHwX4ZT_400x400.jpg",
+    "page:https://vorterix.com/"
+  ],
+  "Rock & Pop 95.9": [
+    "page:https://www.radios-argentinas.org/radio-rock-and-pop",
+    "page:https://fmrockandpop.com/"
+  ],
+  "Mega 98.3": [
+    "page:https://www.radios-argentinas.org/mega-983-fm",
+    "page:https://www.mega983.com.ar/"
+  ],
+  "Vorterix": [
+    "https://pbs.twimg.com/profile_images/1526175676851752961/4oHwX4ZT_400x400.jpg",
+    "page:https://www.radios-argentinas.org/vorterix"
+  ],
+  "Aspen 102.3": [
+    "https://fmaspen.com/wp-content/themes/aspen/images/logoaspen.png",
+    "page:https://fmaspen.com/"
+  ],
+  "Radio Paradise": [
+    "wiki:Radio Paradise logo.png",
+    "page:https://radioparadise.com/"
+  ],
+  "Play Radio FM 98.1": [
+    "page:https://radiofmplay.com.ar/play-radio/",
+    "page:https://radiofmplay.com.ar/"
   ]
 }

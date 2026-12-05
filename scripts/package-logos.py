@@ -4,7 +4,8 @@ import hashlib
 import io
 import json
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urljoin
+from html.parser import HTMLParser
 from urllib.request import Request, urlopen
 from PIL import Image
 
@@ -14,7 +15,30 @@ out.mkdir(parents=True, exist_ok=True)
 sources = json.loads(Path("logos-sources.json").read_text(encoding="utf-8"))
 channels = [line.split("|") for line in (assets / "canales.txt").read_text(encoding="utf-8").splitlines() if line.strip()]
 
+class LogoParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.candidates = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "meta" and a.get("property") == "og:image" and a.get("content"):
+            self.candidates.append(a["content"])
+        elif tag == "link" and "icon" in a.get("rel", "").lower() and a.get("href"):
+            self.candidates.append(a["href"])
+        elif tag == "img" and a.get("src") and ("logo" in (a.get("alt","") + " " + a.get("class","") + " " + a["src"]).lower()):
+            self.candidates.insert(0, a["src"])
+
 def resolve(source):
+    if source.startswith("page:"):
+        page = source[5:]
+        request = Request(page, headers={"User-Agent": "Mozilla/5.0"})
+        with urlopen(request, timeout=10) as response:
+            parser = LogoParser()
+            parser.feed(response.read(1_500_000).decode("utf-8", errors="replace"))
+            if parser.candidates:
+                return urljoin(response.geturl(), parser.candidates[0])
+        raise ValueError("No se encontró imagen de identificación")
+
     if source.startswith("wiki:"):
         name = source[5:].replace(" ", "_")
         digest = hashlib.md5(name.encode()).hexdigest()
@@ -33,8 +57,8 @@ def download(item):
         except Exception:
             target.unlink()
     for source in sources.get(name, []):
-        url = resolve(source)
         try:
+            url = resolve(source)
             request = Request(url, headers={"User-Agent": "TVEnVivo/1.2 (personal Android TV launcher)"})
             with urlopen(request, timeout=12) as response:
                 data = response.read(12_000_001)

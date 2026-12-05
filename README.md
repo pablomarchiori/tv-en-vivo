@@ -1,22 +1,24 @@
-# TV en Vivo 1.4
+# TV en Vivo 1.5
 
-Lanzador para Android TV de Mirada Nerd — https://www.marchiori.ar
+Lanzador de Mirada Nerd — https://www.marchiori.ar
 
-Lista vertical de 24 canales, con logos incluidos en el APK. Abre YouTube o VLC, sin servidor ni API de resolución. El enlace del pie abre el navegador únicamente si se selecciona.
+Compatible con Android TV y Android móvil. Lista compacta con logos, 26 canales de video y 6 radios (8 señales de audio). La TV se abre en YouTube o VLC; las radios se reproducen en Media3/ExoPlayer sin navegador ni VLC.
 
-- `app/src/main/assets/canales.txt`: 23 accesos a YouTube y TRU por HLS.
-- `app/src/main/assets/alternativas.txt`: 7 alternativas IPTV conservadas tras las pruebas del usuario (eltrece, Net TV, TN, Canal 26 y Canal E). Si hay varias fuentes, OK abre el selector.
-- Se retiraron las direcciones que fallaron y los canales sin acceso útil. Canal U y Canal C conservan sus accesos a YouTube aunque no emitan en directo permanentemente.
-- Los resultados de las pruebas corresponden al Flow Sound Box del usuario, no garantizan disponibilidad futura.
-- El botón Atrás en YouTube lo controla esa aplicación. Se recuerda el último canal seleccionado.
-- Logos de canales: pertenecen a sus respectivos titulares. Fuentes documentadas en `logos-sources.json`. Eltres RGB-grad (positivo).png: EdicionSeptiembre, CC BY-SA 4.0; Radio El Observador 107.9.png: AutónomoDigital, CC BY-SA 4.0. Se redimensionan para identificarlos en el lanzador.
+- Se retiró Canal C; se conservó Canal U.
+- Se agregaron Telefe Noticias, Canal Rural y Vorterix en video como accesos a YouTube, sin garantía de emisión permanente.
+- YouTube abre la versión para el dispositivo, con alternativa a la otra aplicación. IPTV requiere VLC.
+- Se conservaron las ocho fuentes IPTV de 1.4. Para eltrece, Net TV, Telefe y Canal 26 se aclara que YouTube incluye programas o fragmentos. Canal U conserva su acceso a contenidos.
+- Favoritos: mantener OK o pulsación larga y elegir la fuente exacta. Cada fuente puede guardarse de forma independiente. Los accesos normales no recuerdan una fuente preferida. Último canal o radio conserva la fuente abierta (para video no se verifica reproducción dentro de la aplicación externa).
+- Radio: pantalla propia oscura, logo, metadatos si la señal los entrega, controles táctiles, cambio de señal con flechas, pausa y pantalla negra. Tras 30 segundos se ocultan los controles y se desplaza suavemente el panel. La representación gráfica es decorativa, no mide el audio. No se impide el protector de pantalla del sistema; la continuidad del audio con suspensión o segundo plano depende de Android. Atrás libera el reproductor.
+- Los logos pertenecen a sus respectivos titulares y se incluyen en el APK cuando se obtienen correctamente; las fuentes están en logos-sources.json. Eltres RGB-grad (positivo).png: EdicionSeptiembre, CC BY-SA 4.0; Radio El Observador 107.9.png: AutónomoDigital, CC BY-SA 4.0. Se redimensionan para identificación.
+- Firma Mirada Nerd al pie y ayuda de retorno desde YouTube (aproximadamente cuatro pulsaciones de Atrás).
 
-## Compilación e instalación
+## Instalación
 
-GitHub Actions → Build APK → artifact `tv-en-vivo` (únicamente el APK).
+GitHub Actions → Build APK → artifact tv-en-vivo (solo APK).
 
 ```
 adb install -r tv-en-vivo.apk
 ```
 
-APK firmado con clave debug. Si Android rechaza la actualización por diferencia de firma, ejecutar `adb uninstall ar.marchiori.tvenvivo` e instalar nuevamente. El código queda versionado en GitHub y las versiones funcionales se respaldan en Apoyo, fuera del repositorio del sitio.
+APK de prueba firmado con clave debug. Si falla la actualización por firma distinta, desinstalar ar.marchiori.tvenvivo e instalar nuevamente. Esto borra los favoritos y el historial de esa instalación.
