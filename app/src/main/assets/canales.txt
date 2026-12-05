@@ -1,0 +1,28 @@
+Marcos Juárez|TRU|web|https://trutv.com.ar/
+Marcos Juárez|Telered|pending|
+Córdoba|El Doce|yt|channel/UCiaePeoCqpU8hBHiNrgkzrA/live
+Córdoba|Telefe Córdoba|web|https://cordoba.mitelefe.com/telefe-cordoba-en-vivo
+Córdoba|Canal 10|yt|channel/UCUzonpa3XKurQVycdMY70XQ/live
+Córdoba|Canal U|pending|
+Córdoba|Canal C|web|https://canalc.com.ar/vivo/
+Rosario|El Tres|yt|channel/UCW1sJwBOGgPhSPXJ-6pjF6w/live
+Rosario|Telefe Rosario|web|https://rosario.mitelefe.com/telefe-rosario-en-vivo
+Buenos Aires|América TV|yt|channel/UC6NVDkuzY2exMOVFw4i9oHw/live
+Buenos Aires|TV Pública|yt|@TVPublicaArgentina/live
+Buenos Aires|El Nueve|yt|channel/UCUT4NmGqjrVpKf2JyiS_bbA/live
+Buenos Aires|Telefe|yt|channel/UCHc3el42hXKKhjs_1vzWk9A/live
+Buenos Aires|eltrece|yt|channel/UC0DM_mHV2u6dj8ig51GkQwg/live
+Buenos Aires|Net TV|yt|channel/UC8aY1r3sNj1nujEisGkxtyA/live
+Buenos Aires|Alpha TV (ex Bravo)|pending|
+Noticias|TN|yt|channel/UCj6PcyLvpnIRT_2W_mwa9Aw/live
+Noticias|A24|yt|@A24com/live
+Noticias|LN+|yt|@lanacion/live
+Noticias|Canal 26|yt|channel/UCrpMfcQNog595v5gAS-oUsQ/live
+Noticias|Crónica TV|yt|@cronicatv/live
+Noticias|Canal E|yt|channel/UCW53kA_WXKWVxJbpHrTOBfw/live
+Streaming|Neura|yt|@NeuraMedia/live
+Streaming|Carajo|yt|channel/UC4mdhKZXjrKoq5aVG6juHEg/live
+Streaming|Infobae en Vivo|yt|channel/UCvsU0EGXN7Su7MfNqcTGNHg/live
+Streaming|El Observador|yt|channel/UC-rI_XNppHJO-Ga4RW_CDKw/live
+Streaming|Urbana Play|yt|channel/UCC1kfsMJko54AqxtcFECt-A/live
+Streaming|Olga|yt|channel/UC7mJ2EDXFomeDIRFu5FtEbA/live
