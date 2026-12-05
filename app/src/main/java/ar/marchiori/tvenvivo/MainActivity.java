@@ -36,6 +36,9 @@ public class MainActivity extends Activity {
     private LinearLayout root, content, quick;
     private ScrollView scroll;
     private View footer;
+    private String quickState = "";
+    private final java.util.Map<Catalog.Channel, TextView> stars = new java.util.LinkedHashMap<>();
+    private static final String EXTERNAL_LIST = "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ar.m3u";
     private String selectedKey = "";
     private final List<View> channelRows = new ArrayList<>();
     private int dp(float n) { return Math.round(n * getResources().getDisplayMetrics().density); }
@@ -64,8 +67,8 @@ public class MainActivity extends Activity {
         root.setPadding(dp(tv?32:12), dp(tv?18:12), dp(tv?32:12), dp(8));
         TextView title = text("TV en Vivo", 24, Color.WHITE);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); root.addView(title);
-        TextView hint = text(tv ? "↑ ↓ Elegir  ·  OK Abrir  ·  Mantener OK: favoritos"
-            : "Tocá para abrir · Mantené presionado para favoritos", 12, 0xFFABB7C6);
+        TextView hint = text(tv ? "↑ ↓ Elegir  ·  OK Abrir  ·  → Estrella: favoritos"
+            : "Tocá para abrir · ☆ Favoritos por fuente", 12, 0xFFABB7C6);
         hint.setSingleLine(false); hint.setPadding(0,0,0,dp(8)); root.addView(hint);
         scroll = new ScrollView(this);
         scroll.setFillViewport(true); scroll.setFocusable(false);
@@ -79,11 +82,11 @@ public class MainActivity extends Activity {
             if (!c.group.equals(group)) { section(content, c.group); group = c.group; }
             addChannel(c);
         }
+        addExternalList();
         addFooter();
         setContentView(root);
         refreshQuick();
-        View target = null;
-        for (View v : channelRows) if (selectedKey.equals(v.getTag())) target = v;
+        View target = content.findViewWithTag(selectedKey);
         if (target == null && !channelRows.isEmpty()) target = channelRows.get(0);
         if (target != null && tv) target.requestFocus();
     }
@@ -140,36 +143,97 @@ public class MainActivity extends Activity {
         for(Catalog.Source s:c.sources){if(s.type.equals("hls"))iptv++;else if(s.type.equals("radio"))radio++;else yt=true;}
         String label=radio>0?(radio>1?"Radio "+radio:"Radio"):yt?(iptv>0?(tv?"YouTube + IPTV "+iptv:"YT + IPTV "+iptv):"YouTube"):"IPTV";
         String note=Catalog.clips(c.name)?(c.name.equals("Canal U")?"YouTube: contenidos y programas":"YouTube: programas / videos"):"";
-        View r=row(content,c.name,label,note,c.logo,String.format(java.util.Locale.ROOT,"%02d",c.logo));
+        LinearLayout r=row(content,c.name,label,note,c.logo,String.format(java.util.Locale.ROOT,"%02d",c.logo));
+        TextView star=text("☆",22,0xFFB4C3D1);
+        star.setGravity(Gravity.CENTER);
+        star.setId(View.generateViewId());
+        star.setFocusable(true);star.setClickable(true);
+        star.setBackground(background());
+        star.setContentDescription("Favoritos de "+c.name);
+        r.addView(star,new LinearLayout.LayoutParams(dp(tv?44:42),-1));
+        stars.put(c,star);
+        r.setNextFocusRightId(star.getId());star.setNextFocusLeftId(r.getId());
+        star.setOnFocusChangeListener((v,focused)->{if(focused)selectedKey=c.name;});
+        star.setOnClickListener(v->choose(c,true));
         r.setTag(c.name);channelRows.add(r);
         r.setOnFocusChangeListener((v,f)->{if(f)selectedKey=c.name;});
         r.setOnClickListener(v->{selectedKey=c.name;if(c.sources.size()==1)open(c.sources.get(0));else choose(c,false);});
         r.setOnLongClickListener(v->{choose(c,true);return true;});
+        updateStar(c,star);
+    }
+    private void updateStar(Catalog.Channel c,TextView star) {
+        int count=0;
+        for(Catalog.Source s:c.sources)if(catalog.isFavorite(s))count++;
+        star.setText(count==0?"☆":"★");
+        star.setTextColor(count==0?0xFFB4C3D1:0xFFFFD277);
+        star.setContentDescription("Favoritos de "+c.name+": "+count+" de "+c.sources.size());
     }
     private void choose(Catalog.Channel c,boolean favorite) {
         String[] labels=new String[c.sources.size()];
+        boolean[] checked=new boolean[labels.length];
         for(int i=0;i<labels.length;i++){
             Catalog.Source s=c.sources.get(i);
-            labels[i]=(favorite?(catalog.isFavorite(s)?"★ Quitar · ":"☆ Agregar · "):"")+s.label;
+            checked[i]=catalog.isFavorite(s);
+            labels[i]=s.label+(favorite?"":checked[i]?"  ★":"");
         }
-        new AlertDialog.Builder(this).setTitle(favorite?"Favoritos · "+c.name:c.name)
-            .setItems(labels,(d,w)->{Catalog.Source s=c.sources.get(w);if(favorite){catalog.toggle(s);refreshQuick();}else open(s);})
-            .setNegativeButton("Cancelar",null).show();
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(favorite?"Favoritos · "+c.name:c.name);
+        if(favorite){
+            dialog.setMultiChoiceItems(labels,checked,(d,w,isChecked)->checked[w]=isChecked)
+                .setPositiveButton("Guardar",(d,w)->{
+                    for(int i=0;i<checked.length;i++)if(checked[i]!=catalog.isFavorite(c.sources.get(i)))catalog.toggle(c.sources.get(i));
+                    refreshQuick();toast("Favoritos actualizados");
+                });
+        }else dialog.setItems(labels,(d,w)->open(c.sources.get(w)))
+            .setNeutralButton("Favoritos",(d,w)->choose(c,true));
+        dialog.setNegativeButton("Cancelar",null).show();
     }
     private void refreshQuick() {
-        quick.removeAllViews();
+        for(java.util.Map.Entry<Catalog.Channel,TextView> e:stars.entrySet())updateStar(e.getKey(),e.getValue());
         Catalog.Source last=catalog.last();
-        if(last!=null){section(quick,"Último canal o radio");shortcut(last,"↶",false);}
         List<Catalog.Source> favorites=new ArrayList<>();
         for(Catalog.Source s:catalog.all.values())if(catalog.isFavorite(s))favorites.add(s);
-        if(!favorites.isEmpty()){section(quick,"Favoritos");for(Catalog.Source s:favorites)shortcut(s,"★",true);}
+        StringBuilder state=new StringBuilder(last==null?"":last.key());
+        for(Catalog.Source s:favorites)state.append("\n").append(s.key());
+        if(state.toString().equals(quickState)&&quick.getChildCount()>0)return;
+        quickState=state.toString();
+        View oldFocus=getCurrentFocus();Object oldTag=oldFocus==null?null:oldFocus.getTag();
+        boolean restore=oldFocus!=null&&oldFocus.getParent()==quick;
+        quick.removeAllViews();
+        if(last!=null){section(quick,"Último acceso");shortcut(last,"↶",false);}
+        section(quick,"Favoritos");
+        if(favorites.isEmpty()){
+            TextView empty=text("Usá la estrella ☆ de cada canal para agregar fuentes.",12,0xFFABB7C6);
+            empty.setSingleLine(false);empty.setPadding(dp(8),0,dp(8),dp(6));quick.addView(empty);
+        }else for(Catalog.Source s:favorites)shortcut(s,"★",true);
+        if(restore&&tv){
+            View target=oldTag==null?null:quick.findViewWithTag(oldTag);
+            if(target==null&&!channelRows.isEmpty())target=channelRows.get(0);
+            if(target!=null)target.requestFocus();
+        }
     }
     private void shortcut(Catalog.Source s,String icon,boolean favorite) {
         View v=row(quick,s.name,s.type.equals("yt")?"YouTube":s.type.equals("radio")?"Radio":s.label,s.type.equals("radio")?s.label:(s.type.equals("yt")&&Catalog.clips(s.name)?"Programas / videos":""),s.logo,icon);
+        v.setTag((favorite?"fav:":"last:")+s.key());
+        v.setOnFocusChangeListener((w,focused)->{if(focused)selectedKey=(String)w.getTag();});
         v.setOnClickListener(w->open(s));
         v.setOnLongClickListener(w->{new AlertDialog.Builder(this).setTitle(s.name+" · "+s.label)
             .setMessage(catalog.isFavorite(s)?"¿Quitar este favorito?":"¿Agregar este favorito?")
             .setPositiveButton("Sí",(d,i)->{catalog.toggle(s);refreshQuick();}).setNegativeButton("Cancelar",null).show();return true;});
+    }
+    private void addExternalList() {
+        section(content,"Listas externas");
+        View r=row(content,"IPTV-org Argentina","VLC","Lista M3U completa",0,"↗");
+        r.setTag("external:ar");channelRows.add(r);
+        r.setOnFocusChangeListener((v,focused)->{if(focused)selectedKey="external:ar";});
+        r.setOnClickListener(v->{
+            Uri uri=Uri.parse(EXTERNAL_LIST);
+            String[] types={"audio/x-mpegurl","application/x-mpegURL","video/*"};
+            for(String type:types)try{
+                startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type).setPackage(VLC));return;
+            }catch(ActivityNotFoundException ignored){}
+            try{startActivity(new Intent(Intent.ACTION_VIEW,uri).setPackage(VLC));}
+            catch(ActivityNotFoundException e){toast("Instalá VLC para abrir la lista IPTV");}
+        });
     }
     private void addFooter() {
         TextView help=text(tv?"YouTube: presioná Atrás varias veces (aprox. 4) para volver.":"YouTube: usá Atrás para regresar.",11,0xFFABB7C6);

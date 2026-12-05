@@ -2,6 +2,7 @@ Marcos Juárez|TRU|hls|https://vivo.solumedia.com:19360/trutv/trutv.m3u8
 Córdoba|El Doce|yt|channel/UCiaePeoCqpU8hBHiNrgkzrA/live
 Córdoba|Canal 10|yt|channel/UCUzonpa3XKurQVycdMY70XQ/live
 Córdoba|Canal U|yt|channel/UC4p8mBFwEG02yn7ksahN1IQ/live
+Córdoba|Canal 9 – Río Cuarto|hls|https://tv.streamcasthd.com:3249/live/canal9riocuartolive.m3u8
 Rosario|El Tres|yt|channel/UCW1sJwBOGgPhSPXJ-6pjF6w/live
 Buenos Aires|América TV|yt|channel/UC6NVDkuzY2exMOVFw4i9oHw/live
 Buenos Aires|TV Pública|yt|@TVPublicaArgentina/live
@@ -9,6 +10,7 @@ Buenos Aires|El Nueve|yt|channel/UCUT4NmGqjrVpKf2JyiS_bbA/live
 Buenos Aires|Telefe|yt|channel/UCHc3el42hXKKhjs_1vzWk9A/live
 Buenos Aires|eltrece|yt|channel/UC0DM_mHV2u6dj8ig51GkQwg/live
 Buenos Aires|Net TV|yt|channel/UC8aY1r3sNj1nujEisGkxtyA/live
+Buenos Aires|Telemax|hls|https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
 Noticias|TN|yt|channel/UCj6PcyLvpnIRT_2W_mwa9Aw/live
 Noticias|Telefe Noticias|yt|channel/UChxGASjdNEYHhVKpl667Huw/live
 Noticias|A24|yt|@A24com/live
@@ -24,9 +26,9 @@ Streaming|El Observador|yt|channel/UC-rI_XNppHJO-Ga4RW_CDKw/live
 Streaming|Urbana Play|yt|channel/UCC1kfsMJko54AqxtcFECt-A/live
 Streaming|Olga|yt|channel/UC7mJ2EDXFomeDIRFu5FtEbA/live
 Streaming|Vorterix (video)|yt|channel/UCvCTWHCbBC0b9UIeLeNs8ug/live
+Radio y música|Play Radio FM 98.1|radio|https://stm2.livecastradio.com:25157/
 Radio y música|Rock & Pop 95.9|radio|https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac
 Radio y música|Mega 98.3|radio|https://mega.stweb.tv/mega983/live/chunks.m3u8
 Radio y música|Vorterix|radio|https://ice2.edge-apps.net/radio1_high-20057.audio
 Radio y música|Aspen 102.3|radio|https://playerservices.streamtheworld.com/api/livestream-redirect/ASPEN.mp3
 Radio y música|Radio Paradise|radio|https://stream.radioparadise.com/rock-320
-Radio y música|Play Radio FM 98.1|radio|https://stm2.livecastradio.com:25157/

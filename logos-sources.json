@@ -86,24 +86,21 @@
     "page:https://www.canalrural.com.ar/"
   ],
   "Vorterix (video)": [
-    "https://pbs.twimg.com/profile_images/1526175676851752961/4oHwX4ZT_400x400.jpg",
-    "page:https://vorterix.com/"
+    "https://myradioenvivo.ar/public/uploads/radio_img/vorterix/play_250_250.webp"
   ],
   "Rock & Pop 95.9": [
-    "page:https://www.radios-argentinas.org/radio-rock-and-pop",
-    "page:https://fmrockandpop.com/"
+    "https://myradioenvivo.ar/public/uploads/radio_img/fm-rock-pop-95-9/play_250_250.webp",
+    "wiki:Radio rockpop.png"
   ],
   "Mega 98.3": [
     "page:https://www.radios-argentinas.org/mega-983-fm",
     "page:https://www.mega983.com.ar/"
   ],
   "Vorterix": [
-    "https://pbs.twimg.com/profile_images/1526175676851752961/4oHwX4ZT_400x400.jpg",
-    "page:https://www.radios-argentinas.org/vorterix"
+    "https://myradioenvivo.ar/public/uploads/radio_img/vorterix/play_250_250.webp"
   ],
   "Aspen 102.3": [
-    "https://fmaspen.com/wp-content/themes/aspen/images/logoaspen.png",
-    "page:https://fmaspen.com/"
+    "https://myradioenvivo.ar/public/uploads/radio_img/aspen-102-3/play_250_250.webp"
   ],
   "Radio Paradise": [
     "wiki:Radio Paradise logo.png",
@@ -112,5 +109,12 @@
   "Play Radio FM 98.1": [
     "page:https://radiofmplay.com.ar/play-radio/",
     "page:https://radiofmplay.com.ar/"
+  ],
+  "Telemax": [
+    "https://raw.githubusercontent.com/reynaldo1311/logos/main/telemax.png",
+    "https://i.imgur.com/gfX0hdB.png"
+  ],
+  "Canal 9 – Río Cuarto": [
+    "https://yt3.ggpht.com/ytc/AAUvwniwA0CrY8LRz5j9u7W--3nz-xTH9Rx06LJdwyrtyA=s900-c-k-c0x00ffffff-no-rj"
   ]
 }
